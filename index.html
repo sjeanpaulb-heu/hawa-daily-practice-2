@@ -928,8 +928,10 @@ wlb: { title: "Work-life balance", level: "B1", source: "British Council LearnEn
   }
   function section(i, num, min, action, body, fr) {
     var r = W(i).r[num];
+    var bar = [1,2,3,4,5,6,7].map(function (k) { return '<a href="#sec' + k + '"' + (k === num ? ' class="on" aria-current="step"' : '') + '>' + k + ' ' + esc(SECTION_NAMES[k]) + '</a>'; }).join('<span aria-hidden="true"> · </span>');
+    var tense = (D[i] && D[i].tense) ? D[i].tense : '';
     var rate = '<div class="rate" role="group" aria-label="How was section ' + num + '?"><span>How was it?</span>' + ["easy", "right", "hard"].map(function (v) { return '<button type="button" data-rate="' + v + '" data-sec="' + num + '" aria-pressed="' + (r === v ? "true" : "false") + '">' + (v === "easy" ? "Easy" : v === "right" ? "Right" : "Hard") + '</button>'; }).join("") + '</div>';
-    return '<section class="act" aria-labelledby="sec' + num + '"><div class="act-h"><span class="num" aria-hidden="true">' + num + '</span><h3 id="sec' + num + '">Section ' + num + ' · ' + SECTION_NAMES[num] + '</h3><span class="chip">' + min + ' min</span></div><p class="action"><b>Action:</b> ' + action + '</p>' + body + '<details class="fr"><summary>Aide en français</summary><div lang="fr">' + fr + '</div></details>' + rate + '</section>';
+    return '<section class="act" aria-labelledby="sec' + num + '"><div class="act-h"><span class="num" aria-hidden="true">' + num + '</span><h3 id="sec' + num + '">Section ' + num + ' · ' + SECTION_NAMES[num] + '</h3><span class="chip">' + min + ' min</span></div><p class="action"><b>Action:</b> ' + action + '</p><p class="blocks"><b>Blocks on this page:</b> ' + bar + '</p>' + (tense ? '<p class="use"><b>What to do, and with what:</b> ' + esc(tense) + '. Say the sentence aloud before you answer.</p>' : '') + body + '<details class="fr"><summary>Aide en français</summary><div lang="fr">' + fr + '</div></details>' + rate + '</section>';
   }
 
   /* ---------- one day ---------- */
@@ -973,14 +975,14 @@ wlb: { title: "Work-life balance", level: "B1", source: "British Council LearnEn
     /* 6 my mistakes (+ extra drill, + tense drill) */
     var items = d.mistakes.map(function (x, n) { return { id: "M" + n, m: x.m, wrong: x.wrong, right: x.right }; });
     (w.x || []).forEach(function (m, n) { var b = DATA.mistakes[m]; if (b) items.push({ id: "X" + n, m: m, wrong: b.wrong, right: b.right, extra: true }); });
-    var b6 = "", f6 = '<p>' + DATA.fr.mistakes + '</p><ul>', seen = {};
+    var b6 = "", f6 = '<p>' + DATA.fr.mistakes + '</p>', seen = {};
     items.forEach(function (it) {
       var b = DATA.mistakes[it.m];
       Q[it.id] = { kind: "txt", rights: it.right, m: it.m, label: "Fix: " + it.wrong };
-      b6 += '<div class="fix' + (it.extra ? " extra" : "") + '">' + (it.extra ? '<p><span class="chip warn">Extra drill from last time</span></p>' : "") + '<p class="rule"><b>Rule:</b> ' + esc(b.rule) + '</p><p class="wrong"><span class="tag">Not correct</span>' + esc(it.wrong) + '</p>' + txt(i, it.id, "Write the correct sentence", it.right) + '</div>';
-      if (!seen[it.m]) { seen[it.m] = 1; f6 += '<li>' + esc(b.fr) + '</li>'; }
+      b6 += '<div class="fix' + (it.extra ? " extra" : "") + '">' + (it.extra ? '<p><span class="chip warn">Extra drill from last time</span></p>' : "") + '<p class="wrong"><span class="tag">Not correct</span>' + esc(it.wrong) + '</p>' + txt(i, it.id, "Write the correct sentence", it.right) + '<p class="why"><b>Why:</b> ' + esc(b.rule) + '</p>' + (b.fr ? '<p class="why" lang="fr">' + esc(b.fr) + '</p>' : '') + '</div>';
+      if (!seen[it.m]) { seen[it.m] = 1; }
     });
-    f6 += '</ul>';
+    f6 = f6.replace(/<ul>$/,'');
     if (d.drill) {
       d.drill.items.forEach(function (it, n) { Q["T" + n] = { kind: "mcq", item: it, label: "Drill" }; });
       b6 += '<div class="drill"><h4>' + esc(d.drill.title) + '</h4><p class="explain"><b>First, the rule.</b> ' + esc(d.drill.intro) + '</p>' + d.drill.items.map(function (it, n) { return mcq(i, "T" + n, it, d.n * 17 + n + 5); }).join("") + '</div>';
